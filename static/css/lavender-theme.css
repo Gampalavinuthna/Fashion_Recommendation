@@ -1,0 +1,181 @@
+/* Lavender Theme Override */
+:root {
+    --primary-color: #a78bfa;
+    --secondary-color: #7c3aed;
+    --light-lavender: #ddd6fe;
+    --lighter-lavender: #ede9fe;
+    --lightest-lavender: #f5f3ff;
+    --accent-lavender: #c4b5fd;
+}
+
+/* Background */
+body {
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%) !important;
+}
+
+/* Buttons */
+.btn-primary, .submit-btn, .analyze-btn {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+    box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4) !important;
+}
+
+.btn-primary:hover, .submit-btn:hover, .analyze-btn:hover {
+    box-shadow: 0 6px 20px rgba(167, 139, 250, 0.6) !important;
+}
+
+.btn-secondary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-secondary:hover {
+    background: var(--primary-color) !important;
+}
+
+/* Text Colors */
+.logo, h1, h2.primary-color, .auth-card h2, .welcome-banner h1 {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+.feature-card h3, .feature-card h2, .about-card h2, .tech-item h3, .username {
+    color: var(--primary-color) !important;
+}
+
+/* Links */
+.nav-links a:hover, .auth-footer a {
+    color: var(--primary-color) !important;
+}
+
+.auth-footer a:hover {
+    color: var(--secondary-color) !important;
+}
+
+.nav-links a::after {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Form Elements */
+.form-group input:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1) !important;
+}
+
+.password-toggle-btn:hover, .mobile-menu-btn {
+    color: var(--primary-color) !important;
+}
+
+/* Upload Area */
+.upload-area {
+    border-color: var(--primary-color) !important;
+    background: linear-gradient(135deg, var(--lightest-lavender) 0%, var(--lighter-lavender) 100%) !important;
+}
+
+.upload-area:hover {
+    border-color: var(--secondary-color) !important;
+}
+
+/* Selection Buttons */
+.selection-btn {
+    border-color: var(--light-lavender) !important;
+}
+
+.selection-btn:hover {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 5px 15px rgba(167, 139, 250, 0.3) !important;
+}
+
+.selection-btn.active {
+    border-color: var(--primary-color) !important;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Tabs */
+.tab-btn {
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Steps */
+.step-indicator::before {
+    background: var(--light-lavender) !important;
+}
+
+.step-circle {
+    background: var(--light-lavender) !important;
+}
+
+.step.active .step-circle {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Loading Spinner */
+.spinner, .loader {
+    border-color: var(--light-lavender) !important;
+    border-top-color: var(--primary-color) !important;
+    border-right-color: var(--accent-lavender) !important;
+}
+
+.loading-text {
+    color: var(--primary-color) !important;
+}
+
+/* Score Display */
+.score-display {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-lavender) 100%) !important;
+}
+
+/* Usage Info */
+.usage-info {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Feature Cards */
+.feature-card::before {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+.feature-card:hover {
+    box-shadow: 0 15px 40px rgba(167, 139, 250, 0.4) !important;
+}
+
+.feature-list li::before {
+    color: var(--primary-color) !important;
+}
+
+/* Tech Items */
+.tech-item:hover {
+    box-shadow: 0 10px 25px rgba(167, 139, 250, 0.3) !important;
+}
+
+/* Highlight Text */
+.highlight {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+/* Shopping Grid */
+.store-link, .product-card h3 {
+    color: var(--primary-color) !important;
+}
+
+.store-link {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Recommendations */
+.recommendations {
+    background: linear-gradient(135deg, var(--lightest-lavender) 0%, var(--lighter-lavender) 100%) !important;
+}
+
+.recommendations h2 {
+    color: var(--primary-color) !important;
+}

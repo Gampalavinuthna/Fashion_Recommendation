@@ -1,0 +1,1123 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .tryit-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        animation: fadeInDown 0.6s ease;
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-banner h1 {
+        color: #ff6b9d;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+
+    .usage-info {
+        display: inline-block;
+        background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 25px;
+        margin-top: 10px;
+        font-weight: 600;
+    }
+
+    .main-card {
+        background: white;
+        border-radius: 25px;
+        padding: 50px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .step-indicator::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #ffd4e5;
+        z-index: 0;
+    }
+
+    .step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #ffd4e5;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: bold;
+        font-size: 1.2em;
+        transition: all 0.3s ease;
+    }
+
+    .step.active .step-circle {
+        background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .step.completed .step-circle {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .upload-tabs {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        justify-content: center;
+    }
+
+    .tab-btn {
+        padding: 12px 30px;
+        border: 2px solid #ff6b9d;
+        background: white;
+        color: #ff6b9d;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        color: white;
+    }
+
+    .upload-area {
+        border: 3px dashed #ff6b9d;
+        border-radius: 20px;
+        padding: 60px 20px;
+        background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upload-area::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 107, 157, 0.1), transparent);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .upload-area:hover {
+        transform: scale(1.02);
+        border-color: #c44569;
+    }
+
+    .webcam-container {
+        display: none;
+        text-align: center;
+    }
+
+    #webcam {
+        max-width: 100%;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .preview-container {
+        display: flex;
+        gap: 30px;
+        justify-content: center;
+        align-items: center;
+        margin: 30px 0;
+        flex-wrap: wrap;
+    }
+
+    .preview-image, .avatar-image {
+        max-width: 300px;
+        max-height: 300px;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        animation: zoomIn 0.5s ease;
+        object-fit: cover;
+    }
+
+    .avatar-image {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        padding: 20px;
+    }
+
+    @keyframes zoomIn {
+        from { transform: scale(0); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .selection-btn {
+        padding: 15px;
+        border: 3px solid #ffd4e5;
+        background: white;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .selection-btn:hover {
+        border-color: #ff6b9d;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+    }
+
+    .selection-btn.active {
+        border-color: #ff6b9d;
+        background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .analyze-btn {
+        background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+        color: white;
+        border: none;
+        padding: 20px 70px;
+        border-radius: 35px;
+        font-size: 1.3em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        margin: 30px auto;
+        display: block;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .analyze-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .analyze-btn:hover::before {
+        width: 400px;
+        height: 400px;
+    }
+
+    .analyze-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(255, 107, 157, 0.6);
+    }
+
+    .analyze-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 80px;
+    }
+
+    .spinner {
+        width: 100px;
+        height: 100px;
+        border: 10px solid #ffd4e5;
+        border-top: 10px solid #ff6b9d;
+        border-right: 10px solid #ffa8c5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 30px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .results {
+        display: none;
+        animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .score-display {
+        text-align: center;
+        padding: 40px;
+        background: linear-gradient(135deg, #ff6b9d 0%, #ffa8c5 100%);
+        color: white;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+
+    .score-number {
+        font-size: 5em;
+        font-weight: bold;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 768px) {
+        .main-card {
+            padding: 25px;
+        }
+
+        .preview-container {
+            flex-direction: column;
+        }
+
+        .selection-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tryit-container">
+    <div class="welcome-banner">
+        <h1>Welcome, {{ user.username }}! 👋</h1>
+        <p>Discover your perfect style with AI-powered recommendations</p>
+        {% if limit_exceeded %}
+            <div class="usage-info" style="background: #f44336;">
+                ⚠️ Daily limit reached. Try again tomorrow!
+            </div>
+        {% else %}
+            <div class="usage-info">
+                ✨ {{ remaining }} analyses remaining today
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="main-card">
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <div class="step-circle">1</div>
+                <p>Upload Photo</p>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-circle">2</div>
+                <p>Style & Mood</p>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-circle">3</div>
+                <p>AI Analysis</p>
+            </div>
+            <div class="step" id="step4">
+                <div class="step-circle">4</div>
+                <p>Results</p>
+            </div>
+        </div>
+
+        <!-- Step 1: Upload Photo -->
+        <div class="upload-section" id="uploadSection">
+            <h2 style="text-align: center; color: #ff6b9d; margin-bottom: 25px;">Step 1: Upload Your Photo & Select Gender</h2>
+            
+            <!-- Gender Selection First -->
+            <h3 style="margin-bottom: 15px; text-align: center;">Select Your Gender:</h3>
+            <div class="selection-grid" style="max-width: 400px; margin: 0 auto 30px;">
+                <button class="selection-btn active" data-gender="Male" onclick="selectGenderEarly(this)">👨 Male</button>
+                <button class="selection-btn" data-gender="Female" onclick="selectGenderEarly(this)">👩 Female</button>
+            </div>
+            
+            <div class="upload-tabs">
+                <button class="tab-btn active" onclick="switchTab('upload')">📁 Upload Image</button>
+                <button class="tab-btn" onclick="switchTab('webcam')">📸 Use Webcam</button>
+            </div>
+
+            <div id="uploadTab">
+                <div class="upload-area" id="uploadArea">
+                    <div style="font-size: 5em; margin-bottom: 20px;">📸</div>
+                    <p style="font-size: 1.3em; font-weight: 600;">Click to upload or drag and drop</p>
+                    <p style="font-size: 0.95em; color: #666; margin-top: 15px;">
+                        Supported: PNG, JPG, JPEG, WEBP (Max 10MB)
+                    </p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="webcam-container" id="webcamTab">
+                <video id="webcam" autoplay playsinline></video>
+                <canvas id="canvas" style="display: none;"></canvas>
+                <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center;">
+                    <button class="tab-btn" onclick="startWebcam()">Start Camera</button>
+                    <button class="tab-btn active" onclick="capturePhoto()">Capture Photo</button>
+                    <button class="tab-btn" onclick="stopWebcam()">Stop Camera</button>
+                </div>
+            </div>
+
+            <div class="preview-container" id="previewContainer" style="display: none;">
+                <div style="text-align: center;">
+                    <h3>Your Photo</h3>
+                    <img id="previewImage" class="preview-image">
+                </div>
+            </div>
+
+            <button class="analyze-btn" onclick="nextStep(2)" id="nextBtn1" disabled>Next: Choose Style & Mood →</button>
+        </div>
+
+        <!-- Step 2: Style & Mood Selection -->
+        <div class="upload-section" id="styleSection" style="display: none;">
+            <h2 style="text-align: center; color: #ff6b9d; margin-bottom: 25px;">Step 2: Tell Us About Your Style</h2>
+            
+            <h3 style="margin-top: 30px;">What's Your Style Preference?</h3>
+            <div class="selection-grid">
+                <button class="selection-btn active" data-style="Minimalist" onclick="selectStyle(this)">Minimalist</button>
+                <button class="selection-btn" data-style="Bold" onclick="selectStyle(this)">Bold</button>
+                <button class="selection-btn" data-style="Streetwear" onclick="selectStyle(this)">Streetwear</button>
+                <button class="selection-btn" data-style="Luxury" onclick="selectStyle(this)">Luxury</button>
+                <button class="selection-btn" data-style="Vintage" onclick="selectStyle(this)">Vintage</button>
+                <button class="selection-btn" data-style="Ethnic" onclick="selectStyle(this)">Ethnic</button>
+                <button class="selection-btn" data-style="Casual Chic" onclick="selectStyle(this)">Casual Chic</button>
+                <button class="selection-btn" data-style="Sporty" onclick="selectStyle(this)">Sporty</button>
+            </div>
+
+            <h3 style="margin-top: 30px;">How Are You Feeling Today?</h3>
+            <div class="selection-grid">
+                <button class="selection-btn active" data-mood="Confident" onclick="selectMood(this)">😎 Confident</button>
+                <button class="selection-btn" data-mood="Romantic" onclick="selectMood(this)">💕 Romantic</button>
+                <button class="selection-btn" data-mood="Professional" onclick="selectMood(this)">💼 Professional</button>
+                <button class="selection-btn" data-mood="Relaxed" onclick="selectMood(this)">😌 Relaxed</button>
+                <button class="selection-btn" data-mood="Party Mood" onclick="selectMood(this)">🎉 Party Mood</button>
+                <button class="selection-btn" data-mood="Creative" onclick="selectMood(this)">🎨 Creative</button>
+                <button class="selection-btn" data-mood="Powerful" onclick="selectMood(this)">💪 Powerful</button>
+            </div>
+
+            <button class="analyze-btn" onclick="analyzeImage()">🚀 Generate AI Recommendations</button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="font-size: 1.5em; color: #ff6b9d; font-weight: 700;">Analyzing your style...</p>
+            <p style="color: #666; margin-top: 15px;">Our AI is detecting your skin tone and generating personalized recommendations ✨</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="score-display">
+                <h2>Style Match Score</h2>
+                <div class="score-number" id="scoreNumber">--</div>
+                <p style="font-size: 1.2em;">Perfect Match!</p>
+            </div>
+
+            <div class="preview-container">
+                <div style="text-align: center;">
+                    <h3>Your Photo</h3>
+                    <img id="resultImage" class="preview-image">
+                    <div style="margin-top: 15px;">
+                        <h4 id="skinToneName"></h4>
+                        <p id="skinToneRGB"></p>
+                        <p style="color: #a78bfa; font-size: 1.1em; font-weight: 600; margin-top: 10px;" id="avatarGender"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color Palette Section -->
+            <div style="background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%); padding: 40px; border-radius: 20px; margin-bottom: 30px;">
+                <h2 style="color: #a78bfa; margin-bottom: 25px; text-align: center;">Your Color Palette</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #7c3aed; margin-bottom: 15px;">Colors to Wear</h3>
+                    <div id="wearColors" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;"></div>
+                </div>
+                
+                <div>
+                    <h3 style="color: #7c3aed; margin-bottom: 15px;">Colors to Avoid</h3>
+                    <div id="avoidColors" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; min-height: 50px;"></div>
+                </div>
+            </div>
+
+            <!-- Outfit Visualizations Section -->
+            <div style="background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); padding: 40px; border-radius: 20px; margin-bottom: 30px;">
+                <h2 style="color: #a78bfa; margin-bottom: 25px; text-align: center;">Your Outfit Recommendations</h2>
+                <div id="outfitVisualizations" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;"></div>
+            </div>
+
+            <!-- Detailed Recommendations Section with Toggle -->
+            <div style="background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%); padding: 40px; border-radius: 20px; margin-bottom: 30px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <button onclick="toggleRecommendations()" id="toggleRecommendationsBtn" style="background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: white; border: none; padding: 15px 40px; border-radius: 25px; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                        📖 Show Detailed Recommendations
+                    </button>
+                </div>
+                <div id="recommendationsText" style="display: none; white-space: pre-wrap; line-height: 1.8; margin-top: 20px;"></div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h2 style="color: white; text-align: center; margin-bottom: 25px;">Shop Your Style</h2>
+                
+                <!-- Male Shopping Section -->
+                <div id="maleShoppingSection" style="margin-bottom: 30px; display: none;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 20px;">Men's Fashion</h3>
+                    <div id="maleShoppingGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px;"></div>
+                </div>
+                
+                <!-- Female Shopping Section -->
+                <div id="femaleShoppingSection" style="margin-bottom: 30px; display: none;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 20px;">Women's Fashion</h3>
+                    <div id="femaleShoppingGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px;"></div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="analyze-btn" onclick="location.reload()">Try Another Style</button>
+            </div>
+        </div>
+
+        <div id="errorMessage" style="display: none; background: #fee; color: #c33; padding: 20px; border-radius: 15px; margin: 20px 0; font-weight: 600;"></div>
+    </div>
+</div>
+
+<script>
+    let selectedFile = null;
+    let selectedGender = 'Male';
+    let selectedStyle = 'Minimalist';
+    let selectedMood = 'Confident';
+    let webcamStream = null;
+
+    function selectGenderEarly(btn) {
+        document.querySelectorAll('[data-gender]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedGender = btn.dataset.gender;
+    }
+
+    function selectGender(btn) {
+        document.querySelectorAll('[data-gender]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedGender = btn.dataset.gender;
+    }
+
+    function selectStyle(btn) {
+        document.querySelectorAll('[data-style]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedStyle = btn.dataset.style;
+    }
+
+    function selectMood(btn) {
+        document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMood = btn.dataset.mood;
+    }
+
+    // Event listeners
+    document.getElementById('uploadArea').addEventListener('click', () => {
+        document.getElementById('fileInput').click();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+    document.getElementById('uploadArea').addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.currentTarget.style.borderColor = '#c44569';
+    });
+
+    document.getElementById('uploadArea').addEventListener('drop', (e) => {
+        e.preventDefault();
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            document.getElementById('fileInput').files = files;
+            handleFileSelect();
+        }
+    });
+
+    function handleFileSelect() {
+        const file = document.getElementById('fileInput').files[0];
+        if (file) {
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('previewImage').src = e.target.result;
+                document.getElementById('previewContainer').style.display = 'flex';
+                document.getElementById('nextBtn1').disabled = false;
+                updateStep(1, 'completed');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        if (tab === 'upload') {
+            document.getElementById('uploadTab').style.display = 'block';
+            document.getElementById('webcamTab').style.display = 'none';
+            stopWebcam();
+        } else {
+            document.getElementById('uploadTab').style.display = 'none';
+            document.getElementById('webcamTab').style.display = 'block';
+        }
+    }
+
+    async function startWebcam() {
+        try {
+            webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            document.getElementById('webcam').srcObject = webcamStream;
+        } catch (error) {
+            showError('Unable to access webcam: ' + error.message);
+        }
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        
+        canvas.toBlob((blob) => {
+            selectedFile = new File([blob], 'webcam-capture.jpg', { type: 'image/jpeg' });
+            document.getElementById('previewImage').src = canvas.toDataURL();
+            document.getElementById('previewContainer').style.display = 'flex';
+            document.getElementById('nextBtn1').disabled = false;
+            updateStep(1, 'completed');
+            stopWebcam();
+        });
+    }
+
+    function stopWebcam() {
+        if (webcamStream) {
+            webcamStream.getTracks().forEach(track => track.stop());
+            webcamStream = null;
+        }
+    }
+
+    function nextStep(step) {
+        if (step === 2) {
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('styleSection').style.display = 'block';
+            updateStep(2, 'active');
+        }
+    }
+
+    function updateStep(stepNum, status) {
+        const step = document.getElementById(`step${stepNum}`);
+        step.classList.remove('active', 'completed');
+        step.classList.add(status);
+    }
+
+    async function analyzeImage() {
+        if (!selectedFile) {
+            showError('Please upload a photo first');
+            return;
+        }
+
+        document.getElementById('styleSection').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+        updateStep(3, 'active');
+
+        const formData = new FormData();
+        formData.append('image', selectedFile);
+        formData.append('gender', selectedGender);
+        formData.append('style_preference', selectedStyle);
+        formData.append('mood', selectedMood);
+
+        try {
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                displayResults(data);
+                updateStep(3, 'completed');
+                updateStep(4, 'active');
+            } else {
+                showError(data.error || 'Analysis failed');
+                document.getElementById('styleSection').style.display = 'block';
+            }
+        } catch (error) {
+            showError('Network error: ' + error.message);
+            document.getElementById('styleSection').style.display = 'block';
+        } finally {
+            document.getElementById('loading').style.display = 'none';
+        }
+    }
+
+    function displayResults(data) {
+        document.getElementById('scoreNumber').textContent = data.style_match_score + '%';
+        document.getElementById('resultImage').src = document.getElementById('previewImage').src;
+        document.getElementById('skinToneName').textContent = data.skin_tone.tone + ' Skin Tone';
+        document.getElementById('skinToneRGB').textContent = data.skin_tone.rgb;
+        
+        // Display gender
+        document.getElementById('avatarGender').textContent = data.gender === 'Male' ? '👨 Male' : '👩 Female';
+        
+        // Extract and display colors visually
+        const recommendations = data.recommendations;
+        
+        // Split the recommendations into sections
+        const sections = recommendations.split('---');
+        const colorSection = sections[0] || recommendations;
+        
+        // Extract colors from "Wear:" or "Colors That Look Amazing" section
+        const wearMatch = colorSection.match(/(?:Wear:|Colors That Look Amazing on You:)\s*([^\n❌🎉]+)/i);
+        let wearColors = [];
+        if (wearMatch) {
+            // Extract hex codes from the wear line only
+            wearColors = wearMatch[1].match(/#[0-9A-Fa-f]{6}/g) || [];
+        }
+        
+        // Extract colors from "Avoid:" or "Colors to Skip" section
+        const avoidMatch = colorSection.match(/(?:Avoid:|Colors to Skip:)\s*([^\n💡]+)/i);
+        let avoidColors = [];
+        if (avoidMatch) {
+            const avoidText = avoidMatch[1];
+            // Check if it says "None" or "all colors suit"
+            if (!avoidText.includes('None') && !avoidText.includes('all colors suit')) {
+                // Extract hex codes from the avoid line only
+                avoidColors = avoidText.match(/#[0-9A-Fa-f]{6}/g) || [];
+            }
+        }
+        
+        // Remove duplicates between wear and avoid
+        avoidColors = avoidColors.filter(color => !wearColors.includes(color));
+        
+        // Display color circles
+        if (wearColors.length > 0) {
+            displayColorCircles('wearColors', wearColors);
+        }
+        if (avoidColors.length > 0) {
+            displayColorCircles('avoidColors', avoidColors);
+        } else {
+            // Show message if no avoid colors
+            displayColorCircles('avoidColors', []);
+        }
+        
+        // Display text recommendations
+        document.getElementById('recommendationsText').textContent = recommendations;
+        
+        // Create outfit visualizations with the actual color palette from backend
+        if (data.color_palette && data.color_palette.primary && data.color_palette.primary.length >= 3) {
+            // Use the actual recommended colors from the backend
+            createOutfitVisualizations(data.color_palette.primary, data.gender);
+        } else if (wearColors.length >= 3) {
+            // Fallback to extracted colors
+            createOutfitVisualizations(wearColors, data.gender);
+        }
+        
+        // Display shopping links based on selected gender
+        const shoppingLinks = data.shopping_links;
+        const userGender = data.gender.toLowerCase();
+        
+        // Hide both sections first
+        document.getElementById('maleShoppingSection').style.display = 'none';
+        document.getElementById('femaleShoppingSection').style.display = 'none';
+        
+        // Show only the selected gender's shopping section
+        if (userGender === 'male' && shoppingLinks.male && Object.keys(shoppingLinks.male).length > 0) {
+            const maleShoppingGrid = document.getElementById('maleShoppingGrid');
+            maleShoppingGrid.innerHTML = '';
+            document.getElementById('maleShoppingSection').style.display = 'block';
+            
+            for (const [category, links] of Object.entries(shoppingLinks.male)) {
+                const card = createShoppingCard(category, links);
+                maleShoppingGrid.appendChild(card);
+            }
+        } else if (userGender === 'female' && shoppingLinks.female && Object.keys(shoppingLinks.female).length > 0) {
+            const femaleShoppingGrid = document.getElementById('femaleShoppingGrid');
+            femaleShoppingGrid.innerHTML = '';
+            document.getElementById('femaleShoppingSection').style.display = 'block';
+            
+            for (const [category, links] of Object.entries(shoppingLinks.female)) {
+                const card = createShoppingCard(category, links);
+                femaleShoppingGrid.appendChild(card);
+            }
+        }
+        
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function createShoppingCard(category, links) {
+        const card = document.createElement('div');
+        card.style.cssText = 'background: white; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease;';
+        card.onmouseenter = function() { this.style.transform = 'translateY(-5px)'; };
+        card.onmouseleave = function() { this.style.transform = 'translateY(0)'; };
+        card.innerHTML = `
+            <h3 style="color: #a78bfa; margin-bottom: 20px; text-transform: capitalize;">${category.replace(/_/g, ' ')}</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <a href="${links.amazon}" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: white; text-decoration: none; border-radius: 10px; text-align: center; font-weight: 600; transition: opacity 0.3s;">🛒 Shop on Amazon</a>
+                <a href="${links.myntra}" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: white; text-decoration: none; border-radius: 10px; text-align: center; font-weight: 600; transition: opacity 0.3s;">👗 Shop on Myntra</a>
+                <a href="${links.zara}" target="_blank" style="display: block; padding: 12px; background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: white; text-decoration: none; border-radius: 10px; text-align: center; font-weight: 600; transition: opacity 0.3s;">✨ Shop on Zara</a>
+            </div>
+        `;
+        return card;
+    }
+
+    // Color name mapping
+    const colorNames = {
+        '#000000': 'Black', '#FFFFFF': 'White', '#FF0000': 'Red', '#00FF00': 'Green',
+        '#0000FF': 'Blue', '#FFFF00': 'Yellow', '#FF00FF': 'Magenta', '#00FFFF': 'Cyan',
+        '#800000': 'Maroon', '#808000': 'Olive', '#008000': 'Dark Green', '#800080': 'Purple',
+        '#008080': 'Teal', '#000080': 'Navy', '#C0C0C0': 'Silver', '#808080': 'Gray',
+        '#FF6B9D': 'Pink', '#FFC0CB': 'Light Pink', '#FFB6C1': 'Light Pink', '#FF69B4': 'Hot Pink',
+        '#FF1493': 'Deep Pink', '#C71585': 'Medium Violet Red', '#DB7093': 'Pale Violet Red',
+        '#FFA07A': 'Light Salmon', '#FA8072': 'Salmon', '#E9967A': 'Dark Salmon',
+        '#F08080': 'Light Coral', '#CD5C5C': 'Indian Red', '#DC143C': 'Crimson',
+        '#B22222': 'Fire Brick', '#8B0000': 'Dark Red', '#FFA500': 'Orange',
+        '#FF8C00': 'Dark Orange', '#FF7F50': 'Coral', '#FF6347': 'Tomato',
+        '#FF4500': 'Orange Red', '#FFD700': 'Gold', '#FFFFE0': 'Light Yellow',
+        '#FFFACD': 'Lemon Chiffon', '#FAFAD2': 'Light Goldenrod', '#FFEFD5': 'Papaya Whip',
+        '#FFE4B5': 'Moccasin', '#FFDAB9': 'Peach Puff', '#EEE8AA': 'Pale Goldenrod',
+        '#F0E68C': 'Khaki', '#BDB76B': 'Dark Khaki', '#E6E6FA': 'Lavender',
+        '#D8BFD8': 'Thistle', '#DDA0DD': 'Plum', '#EE82EE': 'Violet',
+        '#DA70D6': 'Orchid', '#BA55D3': 'Medium Orchid', '#9370DB': 'Medium Purple',
+        '#8A2BE2': 'Blue Violet', '#9400D3': 'Dark Violet', '#9932CC': 'Dark Orchid',
+        '#8B008B': 'Dark Magenta', '#4B0082': 'Indigo', '#483D8B': 'Dark Slate Blue',
+        '#6A5ACD': 'Slate Blue', '#7B68EE': 'Medium Slate Blue', '#ADFF2F': 'Green Yellow',
+        '#7FFF00': 'Chartreuse', '#7CFC00': 'Lawn Green', '#00FF00': 'Lime',
+        '#32CD32': 'Lime Green', '#98FB98': 'Pale Green', '#90EE90': 'Light Green',
+        '#00FA9A': 'Medium Spring Green', '#00FF7F': 'Spring Green', '#3CB371': 'Medium Sea Green',
+        '#2E8B57': 'Sea Green', '#228B22': 'Forest Green', '#006400': 'Dark Green',
+        '#9ACD32': 'Yellow Green', '#6B8E23': 'Olive Drab', '#556B2F': 'Dark Olive Green',
+        '#66CDAA': 'Medium Aquamarine', '#8FBC8F': 'Dark Sea Green', '#20B2AA': 'Light Sea Green',
+        '#008B8B': 'Dark Cyan', '#00CED1': 'Dark Turquoise', '#40E0D0': 'Turquoise',
+        '#48D1CC': 'Medium Turquoise', '#AFEEEE': 'Pale Turquoise', '#7FFFD4': 'Aquamarine',
+        '#B0E0E6': 'Powder Blue', '#5F9EA0': 'Cadet Blue', '#4682B4': 'Steel Blue',
+        '#6495ED': 'Cornflower Blue', '#00BFFF': 'Deep Sky Blue', '#1E90FF': 'Dodger Blue',
+        '#ADD8E6': 'Light Blue', '#87CEEB': 'Sky Blue', '#87CEFA': 'Light Sky Blue',
+        '#191970': 'Midnight Blue', '#00008B': 'Dark Blue', '#0000CD': 'Medium Blue',
+        '#4169E1': 'Royal Blue', '#8B4513': 'Saddle Brown', '#A0522D': 'Sienna',
+        '#D2691E': 'Chocolate', '#CD853F': 'Peru', '#DEB887': 'Burlywood',
+        '#F5DEB3': 'Wheat', '#F4A460': 'Sandy Brown', '#D2B48C': 'Tan',
+        '#BC8F8F': 'Rosy Brown', '#FFE4C4': 'Bisque', '#FFEBCD': 'Blanched Almond',
+        '#FFDEAD': 'Navajo White', '#A52A2A': 'Brown', '#964B00': 'Brown',
+        '#8B4513': 'Saddle Brown', '#654321': 'Dark Brown', '#F5F5DC': 'Beige',
+        '#FFF8DC': 'Cornsilk', '#FFFFF0': 'Ivory', '#FAF0E6': 'Linen',
+        '#FDF5E6': 'Old Lace', '#FAEBD7': 'Antique White', '#F5F5F5': 'White Smoke',
+        '#DCDCDC': 'Gainsboro', '#D3D3D3': 'Light Gray', '#A9A9A9': 'Dark Gray',
+        '#696969': 'Dim Gray', '#778899': 'Light Slate Gray', '#708090': 'Slate Gray',
+        '#2F4F4F': 'Dark Slate Gray', '#455A64': 'Blue Gray', '#607D8B': 'Blue Gray',
+        '#F7F7F7': 'Off White', '#34C759': 'Green', '#A78BFA': 'Lavender',
+        '#7C3AED': 'Purple', '#C4B5FD': 'Light Purple', '#DDD6FE': 'Pale Lavender',
+        '#EDE9FE': 'Very Pale Lavender', '#F5F3FF': 'Almost White'
+    };
+
+    function getColorName(hexColor) {
+        const hex = hexColor.toUpperCase();
+        
+        // Exact match
+        if (colorNames[hex]) {
+            return colorNames[hex];
+        }
+        
+        // Find closest color name
+        let closestColor = 'Custom Color';
+        let minDistance = Infinity;
+        
+        const r1 = parseInt(hex.substr(1, 2), 16);
+        const g1 = parseInt(hex.substr(3, 2), 16);
+        const b1 = parseInt(hex.substr(5, 2), 16);
+        
+        for (const [knownHex, name] of Object.entries(colorNames)) {
+            const r2 = parseInt(knownHex.substr(1, 2), 16);
+            const g2 = parseInt(knownHex.substr(3, 2), 16);
+            const b2 = parseInt(knownHex.substr(5, 2), 16);
+            
+            const distance = Math.sqrt(
+                Math.pow(r1 - r2, 2) +
+                Math.pow(g1 - g2, 2) +
+                Math.pow(b1 - b2, 2)
+            );
+            
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestColor = name;
+            }
+        }
+        
+        return closestColor;
+    }
+
+    function displayColorCircles(containerId, colors) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        
+        // Check if this is the avoid colors section and if it's empty
+        if (containerId === 'avoidColors' && colors.length === 0) {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                text-align: center;
+                padding: 20px;
+                background: rgba(167, 139, 250, 0.1);
+                border-radius: 15px;
+                width: 100%;
+            `;
+            messageDiv.innerHTML = `
+                <p style="color: #7c3aed; font-size: 1.1em; font-weight: 600; margin: 0;">
+                    🎉 Great news! All colors suit your skin tone beautifully!
+                </p>
+                <p style="color: #666; font-size: 0.95em; margin-top: 10px;">
+                    No colors to avoid - you have a versatile complexion
+                </p>
+            `;
+            container.appendChild(messageDiv);
+            return;
+        }
+        
+        colors.forEach(color => {
+            const colorDiv = document.createElement('div');
+            colorDiv.style.cssText = `
+                display: inline-flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            `;
+            
+            const circle = document.createElement('div');
+            circle.style.cssText = `
+                width: 100px;
+                height: 100px;
+                border-radius: 50%;
+                background-color: ${color};
+                box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+                border: 4px solid white;
+                transition: transform 0.3s ease;
+                cursor: pointer;
+            `;
+            circle.onmouseenter = function() { this.style.transform = 'scale(1.1)'; };
+            circle.onmouseleave = function() { this.style.transform = 'scale(1)'; };
+            
+            const label = document.createElement('div');
+            const colorName = getColorName(color);
+            label.textContent = colorName;
+            label.style.cssText = `
+                font-weight: 600;
+                color: #666;
+                font-size: 0.95em;
+                text-align: center;
+            `;
+            
+            const hexLabel = document.createElement('div');
+            hexLabel.textContent = color.toUpperCase();
+            hexLabel.style.cssText = `
+                font-size: 0.75em;
+                color: #999;
+                text-align: center;
+            `;
+            
+            colorDiv.appendChild(circle);
+            colorDiv.appendChild(label);
+            colorDiv.appendChild(hexLabel);
+            container.appendChild(colorDiv);
+        });
+    }
+
+    function toggleRecommendations() {
+        const textDiv = document.getElementById('recommendationsText');
+        const btn = document.getElementById('toggleRecommendationsBtn');
+        
+        if (textDiv.style.display === 'none') {
+            textDiv.style.display = 'block';
+            btn.textContent = '📕 Hide Detailed Recommendations';
+        } else {
+            textDiv.style.display = 'none';
+            btn.textContent = '📖 Show Detailed Recommendations';
+        }
+    }
+
+    function createOutfitVisualizations(colors, gender) {
+        const container = document.getElementById('outfitVisualizations');
+        container.innerHTML = '';
+        
+        const outfitTypes = [
+            { 
+                name: 'Formal Outfit', 
+                icon: '👔', 
+                desc: 'Professional and polished'
+            },
+            { 
+                name: 'Casual Outfit', 
+                icon: '👕', 
+                desc: 'Comfortable and stylish'
+            },
+            { 
+                name: 'Party Outfit', 
+                icon: '🎉', 
+                desc: 'Perfect for celebrations'
+            }
+        ];
+        
+        // Get all available colors from the recommendations
+        const availableColors = colors.length >= 6 ? colors : [...colors, '#2F4F4F', '#FFFFFF', '#000000'];
+        
+        // Create DIFFERENT color palettes for each outfit type
+        const outfitPalettes = [];
+        
+        // Formal: Professional colors - use color 1, dark neutral, black shoes
+        outfitPalettes.push({
+            top: availableColors[0],      // First recommended color
+            bottom: '#2F4F4F',             // Dark slate gray (professional)
+            shoes: '#000000'               // Black shoes
+        });
+        
+        // Casual: Relaxed colors - use different colors from palette
+        outfitPalettes.push({
+            top: availableColors[2] || '#FFFFFF',  // Third color or white
+            bottom: availableColors[1],             // Second color
+            shoes: availableColors[3] || availableColors[0]  // Fourth or first color
+        });
+        
+        // Party: Bold colors - use vibrant combinations
+        outfitPalettes.push({
+            top: availableColors[4] || availableColors[0],  // Fifth or first color
+            bottom: availableColors[1],                      // Second color
+            shoes: '#F5F5F5'                                 // White/light shoes for contrast
+        });
+        
+        outfitTypes.forEach((outfit, index) => {
+            const palette = outfitPalettes[index];
+            
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background: white;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease;
+            `;
+            card.onmouseenter = function() { this.style.transform = 'translateY(-8px)'; this.style.boxShadow = '0 12px 30px rgba(0,0,0,0.15)'; };
+            card.onmouseleave = function() { this.style.transform = 'translateY(0)'; this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.1)'; };
+            
+            // Create SVG person illustration
+            const personSVG = `
+                <svg viewBox="0 0 200 300" style="width: 100%; max-width: 200px; margin: 0 auto; display: block;">
+                    <!-- Head -->
+                    <circle cx="100" cy="40" r="25" fill="#F4C2A0" stroke="#D4A574" stroke-width="2"/>
+                    
+                    <!-- Top/Shirt -->
+                    <ellipse cx="100" cy="110" rx="45" ry="55" fill="${palette.top}" stroke="#333" stroke-width="1.5"/>
+                    <rect x="55" y="85" width="90" height="50" fill="${palette.top}" stroke="#333" stroke-width="1.5"/>
+                    
+                    <!-- Arms -->
+                    <ellipse cx="50" cy="110" rx="12" ry="45" fill="${palette.top}" stroke="#333" stroke-width="1.5"/>
+                    <ellipse cx="150" cy="110" rx="12" ry="45" fill="${palette.top}" stroke="#333" stroke-width="1.5"/>
+                    
+                    <!-- Bottom/Pants -->
+                    <rect x="70" y="160" width="28" height="85" rx="5" fill="${palette.bottom}" stroke="#333" stroke-width="1.5"/>
+                    <rect x="102" y="160" width="28" height="85" rx="5" fill="${palette.bottom}" stroke="#333" stroke-width="1.5"/>
+                    
+                    <!-- Shoes -->
+                    <ellipse cx="84" cy="255" rx="18" ry="10" fill="${palette.shoes}" stroke="#333" stroke-width="1.5"/>
+                    <ellipse cx="116" cy="255" rx="18" ry="10" fill="${palette.shoes}" stroke="#333" stroke-width="1.5"/>
+                </svg>
+            `;
+            
+            card.innerHTML = `
+                <div style="position: relative; padding: 20px; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);">
+                    <div style="position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.95); padding: 8px 16px; border-radius: 20px; font-weight: 600; color: #a78bfa; font-size: 0.9em; display: flex; align-items: center; gap: 8px;">
+                        <span>${outfit.icon}</span>
+                        <span>${outfit.name}</span>
+                    </div>
+                    <div style="padding-top: 30px;">
+                        ${personSVG}
+                    </div>
+                </div>
+                <div style="padding: 25px;">
+                    <div style="display: flex; justify-content: space-around; margin-bottom: 15px;">
+                        <div style="text-align: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: ${palette.top}; border: 3px solid #ddd; margin: 0 auto 8px;"></div>
+                            <span style="font-size: 0.8em; color: #666; font-weight: 600;">Top</span>
+                            <div style="font-size: 0.7em; color: #999;">${getColorName(palette.top)}</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: ${palette.bottom}; border: 3px solid #ddd; margin: 0 auto 8px;"></div>
+                            <span style="font-size: 0.8em; color: #666; font-weight: 600;">Bottom</span>
+                            <div style="font-size: 0.7em; color: #999;">${getColorName(palette.bottom)}</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: ${palette.shoes}; border: 3px solid #ddd; margin: 0 auto 8px;"></div>
+                            <span style="font-size: 0.8em; color: #666; font-weight: 600;">Shoes</span>
+                            <div style="font-size: 0.7em; color: #999;">${getColorName(palette.shoes)}</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; font-size: 0.95em; text-align: center; margin-top: 15px;">${outfit.desc}</p>
+                </div>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.textContent = '❌ ' + message;
+        errorDiv.style.display = 'block';
+        setTimeout(() => errorDiv.style.display = 'none', 5000);
+    }
+</script>
+{% endblock %}

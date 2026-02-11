@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 1000px;
+        margin: 60px auto;
+        padding: 20px;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 25px;
+        padding: 50px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .profile-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4em;
+        color: white;
+        margin: 0 auto 20px;
+        box-shadow: 0 10px 30px rgba(167, 139, 250, 0.4);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 40px 0;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 3em;
+        font-weight: bold;
+        color: #a78bfa;
+    }
+
+    .stat-label {
+        color: #666;
+        margin-top: 10px;
+    }
+
+    .form-section {
+        margin-top: 40px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd6fe;
+        border-radius: 10px;
+        font-size: 1em;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: #a78bfa;
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .save-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(167, 139, 250, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">👤</div>
+            <h1>{{ user.username }}</h1>
+            <p style="color: #666;">{{ user.email }}</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ history|length }}</div>
+                <div class="stat-label">Total Analyses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ user.daily_usage_count }}</div>
+                <div class="stat-label">Today's Usage</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ user.style_preference or 'Not Set' }}</div>
+                <div class="stat-label">Preferred Style</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 style="color: #a78bfa; margin-bottom: 25px;">Update Profile</h2>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" value="{{ user.username }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Style Preference</label>
+                    <select id="stylePreference">
+                        <option value="Minimalist" {% if user.style_preference == 'Minimalist' %}selected{% endif %}>Minimalist</option>
+                        <option value="Bold" {% if user.style_preference == 'Bold' %}selected{% endif %}>Bold</option>
+                        <option value="Streetwear" {% if user.style_preference == 'Streetwear' %}selected{% endif %}>Streetwear</option>
+                        <option value="Luxury" {% if user.style_preference == 'Luxury' %}selected{% endif %}>Luxury</option>
+                        <option value="Vintage" {% if user.style_preference == 'Vintage' %}selected{% endif %}>Vintage</option>
+                        <option value="Ethnic" {% if user.style_preference == 'Ethnic' %}selected{% endif %}>Ethnic</option>
+                        <option value="Casual Chic" {% if user.style_preference == 'Casual Chic' %}selected{% endif %}>Casual Chic</option>
+                        <option value="Sporty" {% if user.style_preference == 'Sporty' %}selected{% endif %}>Sporty</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="save-btn">Save Changes</button>
+            </form>
+        </div>
+
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="{{ url_for('history') }}" class="btn-secondary" style="display: inline-block; padding: 12px 30px;">View Styling History</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const data = {
+            username: document.getElementById('username').value,
+            gender: document.getElementById('gender').value,
+            style_preference: document.getElementById('stylePreference').value
+        };
+        
+        try {
+            const response = await fetch('/update_profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('✓ Profile updated successfully!');
+                location.reload();
+            } else {
+                alert('✗ ' + result.error);
+            }
+        } catch (error) {
+            alert('✗ Network error: ' + error.message);
+        }
+    });
+</script>
+{% endblock %}

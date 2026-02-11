@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .history-container {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 20px;
+    }
+
+    .history-header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+    }
+
+    .history-header h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+    }
+
+    .history-grid {
+        display: grid;
+        gap: 30px;
+    }
+
+    .history-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #ddd6fe;
+    }
+
+    .history-date {
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .score-badge {
+        background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .history-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .detail-item {
+        background: #f5f3ff;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .detail-label {
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #a78bfa;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    .recommendations-preview {
+        background: #f5f3ff;
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 20px;
+        max-height: 200px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        line-height: 1.6;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: white;
+    }
+
+    .empty-state-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <div class="history-header">
+        <h1>📜 Styling History</h1>
+        <p>Your past AI-powered styling recommendations</p>
+    </div>
+
+    {% if history %}
+        <div class="history-grid">
+            {% for item in history %}
+            <div class="history-card">
+                <div class="history-card-header">
+                    <div>
+                        <h3 style="color: #a78bfa; margin-bottom: 5px;">Analysis #{{ loop.index }}</h3>
+                        <div class="history-date">{{ item.created_at.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                    </div>
+                    {% if item.style_match_score %}
+                    <div class="score-badge">{{ item.style_match_score }}% Match</div>
+                    {% endif %}
+                </div>
+
+                <div class="history-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Skin Tone</div>
+                        <div class="detail-value">{{ item.skin_tone_category }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Gender</div>
+                        <div class="detail-value">{{ item.gender }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Style</div>
+                        <div class="detail-value">{{ item.style_preference }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Mood</div>
+                        <div class="detail-value">{{ item.mood }}</div>
+                    </div>
+                </div>
+
+                <div class="recommendations-preview">
+                    <strong style="color: #a78bfa;">Recommendations:</strong><br>
+                    {{ item.recommendations[:300] }}...
+                </div>
+
+                {% if not item.rating %}
+                <div style="margin-top: 20px; text-align: center;">
+                    <button onclick="rateRecommendation({{ item.id }})" class="btn-secondary" style="padding: 10px 25px;">
+                        Rate This Recommendation
+                    </button>
+                </div>
+                {% else %}
+                <div style="margin-top: 15px; text-align: center; color: #4CAF50;">
+                    ✓ Rated: {{ item.rating }}/5 stars
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h2>No Styling History Yet</h2>
+            <p style="margin: 20px 0;">Start your styling journey by analyzing your first photo!</p>
+            <a href="{{ url_for('tryit') }}" class="btn-primary" style="display: inline-block; padding: 15px 40px; font-size: 1.1em;">
+                Try It Now
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function rateRecommendation(historyId) {
+        const rating = prompt('Rate this recommendation (1-5 stars):');
+        if (rating && rating >= 1 && rating <= 5) {
+            const feedback = prompt('Any feedback? (optional)');
+            
+            fetch('/rate_recommendation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    history_id: historyId,
+                    rating: parseInt(rating),
+                    feedback: feedback || ''
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ Thank you for your feedback!');
+                    location.reload();
+                } else {
+                    alert('✗ ' + data.error);
+                }
+            })
+            .catch(error => alert('✗ Error: ' + error.message));
+        }
+    }
+</script>
+{% endblock %}
